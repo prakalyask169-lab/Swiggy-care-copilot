@@ -51,7 +51,11 @@
 
 
 
+PART A :
 
+
+
+TASK-5:
 
 JUSTIFICATIONS/REASONS:
 
@@ -64,4 +68,24 @@ JUSTIFICATIONS/REASONS:
 &#x20; The median used for restaurant\_rating and customer\_age are 4.1 and 41.
 
 3.The IQR rule flagged about 410 orders as is\_high\_value\_order. Deleting them would be wrong because they are genuine large orders and may carry refund information. Flagging keeps them available.
+
+
+
+TASK-6:
+
+JUSTIFICATIONS/REASONS:
+
+1.The bin edges used as distance edges are 0,2,4,7,10,14 and every row lands in a band.
+
+2.An alphabetical integer encoding would be wrong for this column because according to alphabetical order (Basic, Gold, Silver) gold becomes below silver while actually the order is Basic, Silver and Gold.
+
+3.Scaling will happen in Part B not now because scaling now would use test-set statistics, which leaks information.
+
+4.The cleaning median and the customer segments in Part B are computed on all rows, including future test rows. That's a small deliberate simplification.
+
+
+
+
+
+&#x20;
 
