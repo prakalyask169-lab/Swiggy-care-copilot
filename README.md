@@ -2,19 +2,91 @@
 
 
 
-\# Overview
+
+
+\## Overview
+
+
+
+A Python system for a food-delivery care team. It predicts which orders are likely to end in a refund, routes support tickets, answers policy questions from a handbook, and serves everything through an API. All data is synthetic, made by src/generate\_data.py. The project has six Parts (A to F). Part A prepares the data.
+
+
 
 \## Setup
 
+
+
+1\. Install Python and Git.
+
+2\. Clone the repository and open its folder.
+
+3\. Create and activate a virtual environment:
+
+&#x20;       py -m venv venv
+
+&#x20;       venv\\Scripts\\activate
+
+
+
+4\. Install the pinned libraries:
+
+&#x20;       pip install -r requirements.txt
+
+
+
 \## How to reproduce
+
+
+
+Run these from the repository root, in this order:
+
+
+
+&#x20;       python src\\generate\_data.py
+
+&#x20;       python make\_audit.py
+
+&#x20;       python make\_eda.py
+
+&#x20;       python make\_clean.py
+
+&#x20;       python make\_features.py
+
+
+
+Outputs: data/raw/ holds the generated files (never edited), data/processed/ holds orders\_clean.csv and orders\_features.csv, and docs/ holds the reports.
+
+
 
 \## Repository layout
 
+\- data/raw/: orders.csv, tickets.csv, policies.md (generator output)
+
+\- data/processed/: cleaned and feature tables
+
+\- src/: reusable code (generate\_data.py, data.py, features.py)
+
+\- docs/: reports (data\_audit.md, eda\_findings.md)
+
+\- make\_\*.py: scripts that produce the reports and processed files
+
+\- models/, prompts/, notebooks/: filled in by later Parts
+
+
+
 \## Versions used
 
-\-Python 3.13.14
+\- Python 3.13.14
 
-\-NumPy 2.5.5
+\- NumPy 2.5.5
 
-\-Pandas 3.1.2
+\- pandas 3.1.2
+
+\- Raw orders: 4080 rows, 21 columns, 80 duplicates
+
+
+
+
+
+
 
