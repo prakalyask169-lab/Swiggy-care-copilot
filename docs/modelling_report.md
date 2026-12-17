@@ -4,7 +4,7 @@
 
 \## Part B
 
-Task 1: 
+Task 1:
 
 
 
@@ -127,6 +127,36 @@ Confusion matrix (test set, threshold 0.5):
 
 
 At the default 0.5 threshold the model is very cautious. It is right 90% of the times it predicts a refund, but it catches only 18 of the 85 real refunds. This is why the threshold is tuned later with a cost.
+
+
+
+
+
+## Task 4: Ensembles and cross-validation
+
+|model|precision|recall|F1|test ROC AUC|CV mean AUC|CV std|train AUC|train minus CV|
+|-|-|-|-|-|-|-|-|-|
+|logistic regression|0.9|0.2118|0.3429|0.7908|0.765|0.0299|0.791|0.026|
+|random forest|0.9444|0.2|0.3301|0.7298|0.7372|0.019|1.0|0.2628|
+|xgboost|0.6786|0.2235|0.3363|0.7195|0.7271|0.0166|0.9934|0.2663|
+
+Random forest out-of-bag score (accuracy): 0.9056
+
+
+
+Overfitting check (training AUC minus 5-fold CV mean AUC):
+
+\- Logistic regression: 0.791 vs 0.765, a gap of 0.026, so there is no meaningful overfitting.
+
+\- Random forest: 1.0 vs 0.7372, a gap of 0.2628, so it overfits strongly (it fits the training rows almost perfectly).
+
+\- XGBoost: 0.9934 vs 0.7271, a gap of 0.2663, so it also overfits strongly.
+
+
+
+Logistic regression has the best test ROC AUC (0.7908) and CV mean AUC (0.765), so the more complex models do not yet beat the simple one. Tuning in the next task should reduce the overfitting of the two ensembles.
+
+
 
 
 
