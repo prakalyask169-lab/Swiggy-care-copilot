@@ -62,3 +62,71 @@ Big-basket customers have the highest refund rate (12.78%) and loyal regulars th
 
 
 
+
+
+Tasks 2 and 3:
+
+Split and baseline
+
+
+
+\### Split (80/20, random\_state=42, stratified on refund\_requested)
+
+
+
+| part | rows | no refund (0) | refund (1) |
+
+| train | 3200 | 2858 | 342 |
+
+| test | 800 | 715 | 85 |
+
+
+
+The refund rate (10.675%) is preserved in both parts.
+
+
+
+\### Always predict "no refund"
+
+
+
+Test accuracy: 0.8938
+
+
+
+Accuracy is a poor measure here because only about 11% of orders end in a refund, so a model that never predicts a refund is already about 89% accurate while catching none of the refunds the care team wants to prevent. We need precision, recall, F1 and ROC AUC, which measure how well the rare refund class is found.
+
+
+
+\### Logistic regression (scaler fitted on the training part only)
+
+
+
+| metric | value |
+
+| precision | 0.9 |
+
+| recall | 0.2118 |
+
+| F1 | 0.3429 |
+
+| ROC AUC | 0.7908 |
+
+
+
+Confusion matrix (test set, threshold 0.5):
+
+
+
+| predicted no refund | predicted refund |
+
+| actual no refund | 713 | 2 |
+
+| actual refund | 67 | 18 |
+
+
+
+At the default 0.5 threshold the model is very cautious. It is right 90% of the times it predicts a refund, but it catches only 18 of the 85 real refunds. This is why the threshold is tuned later with a cost.
+
+
+
