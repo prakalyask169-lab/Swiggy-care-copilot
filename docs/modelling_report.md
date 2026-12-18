@@ -164,6 +164,30 @@ Task 5: Tuning
 
 
 
+| model | search | combinations evaluated | best CV AUC | test precision | test recall | test F1 | test ROC AUC |
+
+| random forest | GridSearchCV | 9 | 0.7631 | 1.0 | 0.1765 | 0.3 | 0.7814 |
+
+| xgboost | RandomizedSearchCV | 12 | 0.7759 | 0.9474 | 0.2118 | 0.3462 | 0.7896 |
+
+
+
+best\_params\_ for random forest: {'max\_depth': 8, 'min\_samples\_leaf': 20}
+
+
+
+best\_params\_ for xgboost: {'subsample': 0.7, 'n\_estimators': 100, 'min\_child\_weight': 1, 'max\_depth': 2, 'learning\_rate': 0.05}
+
+
+
+XGBoost search space size: 324 combinations
+
+
+
+Champion by cross-validated AUC: xgboost
+
+
+
 Scoring metric: ROC AUC. It does not depend on one threshold and is not fooled by the 89/11 class imbalance, unlike accuracy.
 
 
@@ -173,6 +197,8 @@ GridSearchCV tried every combination (9). RandomizedSearchCV tried only 12 rando
 
 
 The champion was chosen by cross-validated AUC, not by test score: XGBoost (0.7759) beat the random forest (0.7631). The best untuned baseline, logistic regression (CV AUC 0.765), is saved as model\_v1.pkl and the champion as model\_v2.pkl.
+
+
 
 
 
