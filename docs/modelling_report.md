@@ -1,10 +1,10 @@
-\# Modelling report
+# \# Modelling report
 
+# 
 
+# \## Part B
 
-\## Part B
-
-**Task 1:**
+## Task 1:
 
 
 
@@ -64,7 +64,7 @@ Big-basket customers have the highest refund rate (12.78%) and loyal regulars th
 
 
 
-**Tasks 2 and 3:**
+## Tasks 2 and 3:
 
 Split and baseline
 
@@ -158,9 +158,23 @@ Logistic regression has the best test ROC AUC (0.7908) and CV mean AUC (0.765), 
 
 
 
+\### Confusion matrices at threshold 0.5 (test set, task 4 models)
 
 
-**Task 5: Tuning**
+
+| model | TN | FP | FN | TP |
+
+|---|---|---|---|---|
+
+| logistic regression | 713 | 2 | 67 | 18 |
+
+| random forest | 714 | 1 | 68 | 17 |
+
+| xgboost | 706 | 9 | 66 | 19 |
+
+
+
+## Task 5: Tuning
 
 
 

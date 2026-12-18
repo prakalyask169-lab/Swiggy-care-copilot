@@ -60,6 +60,8 @@ Run these from the repository root, in this order:
 
 &#x20;       python run\_ensembles.py
 
+&#x20;       python run\_confusions.py
+
 &#x20;       python run\_tuning.py
 
 &#x20;       python run\_threshold.py
@@ -89,6 +91,8 @@ Outputs: data/raw/ holds the generated files (never edited), data/processed/ hol
 \- make\_\*.py: scripts that produce the reports and processed files
 
 \- models/, prompts/, notebooks/: filled in by later Parts
+
+\-run\_confusions.py: confusion matrices for the three models (Part B, task 4)
 
 
 
