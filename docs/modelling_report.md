@@ -4,7 +4,7 @@
 
 \## Part B
 
-Task 1:
+**Task 1:**
 
 
 
@@ -64,7 +64,7 @@ Big-basket customers have the highest refund rate (12.78%) and loyal regulars th
 
 
 
-Tasks 2 and 3:
+**Tasks 2 and 3:**
 
 Split and baseline
 
@@ -160,7 +160,7 @@ Logistic regression has the best test ROC AUC (0.7908) and CV mean AUC (0.765), 
 
 
 
-Task 5: Tuning
+**Task 5: Tuning**
 
 
 
@@ -199,6 +199,31 @@ GridSearchCV tried every combination (9). RandomizedSearchCV tried only 12 rando
 The champion was chosen by cross-validated AUC, not by test score: XGBoost (0.7759) beat the random forest (0.7631). The best untuned baseline, logistic regression (CV AUC 0.765), is saved as model\_v1.pkl and the champion as model\_v2.pkl.
 
 
+
+
+
+
+
+
+
+## Task 6: Decision threshold with a cost
+
+|threshold|TN|FP|FN|TP|precision|recall|F1|total cost INR|
+|-|-|-|-|-|-|-|-|-|
+|0.2|654|61|46|39|0.39|0.4588|0.4216|6435|
+|0.3|695|20|58|27|0.5745|0.3176|0.4091|7260|
+|0.4|708|7|61|24|0.7742|0.2824|0.4138|7425|
+|0.5|714|1|67|18|0.9474|0.2118|0.3462|8055|
+
+Cheapest threshold: 0.2 with total cost INR 6435
+
+
+
+Cost model: each false positive costs INR 15 and each false negative costs INR 120. The threshold with the lowest total cost is recorded as RISK\_THRESHOLD in src/predict.py.
+
+
+
+Limitation: This threshold was chosen on the test set, which is one of the two exceptions the brief allows, so the cost figures are slightly optimistic.
 
 
 
