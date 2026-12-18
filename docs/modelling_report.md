@@ -160,3 +160,21 @@ Logistic regression has the best test ROC AUC (0.7908) and CV mean AUC (0.765), 
 
 
 
+Task 5: Tuning
+
+
+
+Scoring metric: ROC AUC. It does not depend on one threshold and is not fooled by the 89/11 class imbalance, unlike accuracy.
+
+
+
+GridSearchCV tried every combination (9). RandomizedSearchCV tried only 12 random picks out of 324 possible combinations, which keeps the XGBoost search fast.
+
+
+
+The champion was chosen by cross-validated AUC, not by test score: XGBoost (0.7759) beat the random forest (0.7631). The best untuned baseline, logistic regression (CV AUC 0.765), is saved as model\_v1.pkl and the champion as model\_v2.pkl.
+
+
+
+
+
