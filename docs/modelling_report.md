@@ -281,3 +281,44 @@ Features with no real signal: promised\_eta\_min, value\_per\_item, avg\_order\_
 
 
 
+
+
+## Task 8: Fairness check (city tier)
+
+Threshold used: 0.2
+
+|group|test orders|actual refunds|share predicted risky|recall|precision|
+|-|-|-|-|-|-|
+|Metro|634|67|0.1104|0.4328|0.4143|
+|Tier-2|166|18|0.1807|0.5556|0.3333|
+
+Absolute gaps (Metro minus Tier-2):
+
+* demographic parity (share predicted risky): 0.0703
+* equalized odds, recall: 0.1227
+* equalized odds, precision: 0.081
+
+
+
+Test sample sizes: Metro has 634 orders (67 refunds) and Tier-2 has 166 orders (18 refunds). With so few Tier-2 refunds, one order moves its recall by about 0.056, so the gaps are indicative only.
+
+
+
+Verdicts (absolute gaps, threshold 0.2, a gap under about 0.10 is treated as small):
+
+\- Demographic parity gap 0.0703: acceptable. Tier-2 orders are flagged somewhat more often (18.1% vs 11.0%), which costs only INR 15 per extra check and does not deny anyone a refund.
+
+\- Equalized odds, recall gap 0.1227: borderline, slightly above 0.10. The model catches more real refunds in Tier-2 (0.5556) than in Metro (0.4328), so Metro refunds are the ones missed more often. With 18 Tier-2 refunds the gap is about two orders, so I consider it acceptable for now but worth monitoring.
+
+\- Equalized odds, precision gap 0.081: acceptable. Tier-2 flags are correct less often (0.3333 vs 0.4143), meaning slightly more unnecessary checks there.
+
+
+
+Mitigation I would try if a gap were not acceptable: choose a separate threshold for each city tier, for example a slightly lower threshold for Metro to raise its recall, and check the total INR cost again. Collecting more Tier-2 data would also make these estimates more reliable.
+
+
+
+
+
+
+
