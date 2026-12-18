@@ -52,6 +52,24 @@ Run these from the repository root, in this order:
 
 &#x20;       python make\_features.py
 
+&#x20;       python explore\_k.py
+
+&#x20;       python make\_segments.py
+
+&#x20;       python run\_baseline.py
+
+&#x20;       python run\_ensembles.py
+
+&#x20;       python run\_tuning.py
+
+&#x20;       python run\_threshold.py
+
+&#x20;       python run\_interpret.py
+
+&#x20;       python run\_fairness.py
+
+&#x20;       python check\_predict.py
+
 
 
 Outputs: data/raw/ holds the generated files (never edited), data/processed/ holds orders\_clean.csv and orders\_features.csv, and docs/ holds the reports.
@@ -82,11 +100,11 @@ Outputs: data/raw/ holds the generated files (never edited), data/processed/ hol
 
 \- pandas 3.1.2
 
+\- Scikit-learn 1.10.0
+
+\- Joblib 1.6.0
+
+\- Xgboost 3.4.1
+
 \- Raw orders: 4080 rows, 21 columns, 80 duplicates
-
-
-
-
-
-
 
