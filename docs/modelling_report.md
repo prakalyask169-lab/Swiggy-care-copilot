@@ -229,3 +229,55 @@ Limitation: This threshold was chosen on the test set, which is one of the two e
 
 
 
+
+
+## Task 7: Regularization and interpretation
+
+### L2 versus L1 logistic regression (solver: saga, C = 0.1)
+
+|penalty|coefficients|exactly zero|test ROC AUC|
+|-|-|-|-|
+|L2|41|0|0.7923|
+|L1|41|25|0.7979|
+
+Features removed by L1: order\_value\_inr, delivery\_distance\_km, promised\_eta\_min, customer\_age, customer\_tenure\_days, is\_high\_value\_order, order\_month, order\_dayofweek, is\_weekend, delay\_ratio, value\_per\_item, membership\_level\_code, city\_tier\_Metro, city\_tier\_Tier-2, cuisine\_category\_North Indian, cuisine\_category\_South Indian, payment\_mode\_Card, payment\_mode\_Cash on Delivery, payment\_mode\_Wallet, weather\_Clear, weather\_Rain, segment\_0, segment\_1, segment\_2, distance\_band\_2-4 km
+
+### Random forest (tuned settings)
+
+Out-of-bag score: 0.9028
+
+|feature|impurity importance|permutation importance (AUC drop)|
+|-|-|-|
+|delay\_min|0.2516|0.0338|
+|delay\_ratio|0.2138|0.0419|
+|actual\_delivery\_min|0.1752|0.0156|
+|restaurant\_rating|0.0516|0.0239|
+|promised\_eta\_min|0.0289|-0.002|
+|value\_per\_item|0.0275|-0.0001|
+|avg\_order\_value\_inr|0.0273|0.0002|
+|order\_hour|0.0268|-0.0046|
+|delivery\_distance\_km|0.0256|-0.0032|
+|order\_value\_inr|0.0243|-0.0004|
+
+
+
+
+
+L1 and L2 used the same data and the same strength (C = 0.1), with the saga solver, because the default lbfgs solver does not support L1. L1 set 25 of the 41 coefficients exactly to zero (L2 set none), and its test ROC AUC (0.7979) was slightly higher than L2's (0.7923). The features L1 removed are listed above.
+
+
+
+The random forest's out-of-bag score is 0.9028, only a little above the always-no-refund accuracy of 0.8938.
+
+
+
+Business sense: the top features delay\_min, delay\_ratio and actual\_delivery\_min all describe how late the order was, and restaurant\_rating describes food quality, so they make business sense: customers mostly ask for refunds when an order arrives late or the restaurant is poor.
+
+
+
+Features with no real signal: promised\_eta\_min, value\_per\_item, avg\_order\_value\_inr, order\_hour, delivery\_distance\_km and order\_value\_inr have impurity importance of 0.024 to 0.029 but permutation importance at or below zero (-0.0046 to 0.0002), so shuffling them does not hurt the model. Impurity importance ranks them highly only because they are continuous columns with many split points.
+
+
+
+
+
