@@ -4,11 +4,11 @@
 
 
 
-### Task 1: Text cleaning
+#### Task 1: Text cleaning
 
+#### 
 
-Tokens that are not lowercase letters only (all 900 tickets): 0
----
+###### Tokens that are not lowercase letters only (all 900 tickets): 0
 
 |original ticket|clean\_text|preprocess (stemmed)|
 |-|-|-|
@@ -47,6 +47,59 @@ Words where lemmatization would give a different result than stemming: received 
 
 
 Why stemming suits care routing: tickets are short, informal and full of word variants such as delayed, delays and delaying, so stemming merges them into one feature without needing grammar tags. Routing needs the topic of the ticket, not readable words, so stems that are not real words (such as "deliveri") do not matter, and stemming is fast.
+
+
+
+
+
+
+
+
+
+#### Task 2 and 3: Bag of Words, TF-IDF and class balance
+
+
+
+Vocabulary size: 170
+
+|matrix|shape|zero cells %|
+|-|-|-|
+|Bag of Words|(900, 170)|96.09|
+|TF-IDF|(900, 170)|96.09|
+
+Ticket chosen: row 0: I was promised a refund but nothing has come back to my account, very disappointed!!!
+Preprocessed tokens: promis refund come account disappoint
+
+Term: refund
+tf = count / total terms = 1 / 5 = 0.2
+idf = ln(total documents / documents containing the term) = ln(900 / 129) = 1.942582
+tf-idf = tf x idf = 0.388516
+tfidf\_manual output = 0.388516
+
+Five highest-scoring terms of this ticket (tfidf\_manual):
+
+* come: 0.716704
+* promis: 0.562682
+* account: 0.522548
+* disappoint: 0.507943
+* refund: 0.388516
+
+Class balance (tickets per category):
+
+|category|tickets|
+|-|-|
+|refund\_status|150|
+|wrong\_or\_missing\_item|150|
+|payment\_failure|150|
+|late\_delivery|150|
+|app\_or\_account|150|
+|food\_quality|150|
+
+
+
+Note: the TF-IDF matrix has the same zero cells as the Bag of Words matrix, because both give a non-zero value exactly where a term appears. tfidf\_manual uses the plain formulas of the brief (natural logarithm). scikit-learn's TfidfVectorizer uses a smoothed idf and normalises each row, so its numbers are different, which is why the manual function is used only for the worked example.
+
+
 
 
 

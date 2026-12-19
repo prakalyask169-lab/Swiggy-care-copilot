@@ -1,3 +1,4 @@
+import math
 import re
 from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
@@ -34,3 +35,18 @@ def preprocess(s):
 def preprocess_text(s):
     """The same as preprocess, joined into one string (for vectorisers)"""
     return " ".join(preprocess(s))
+
+
+def tfidf_manual(corpus, doc_index, term):
+    """TF-IDF of one term in one document.
+    corpus is a list of token lists. tf = count of the term in the document
+    divided by the number of terms in the document. idf = ln(total documents
+    divided by documents containing the term)"""
+    doc = corpus[doc_index]
+    if not doc:
+        return 0.0
+    tf = doc.count(term) / len(doc)
+    containing = sum(1 for d in corpus if term in d)
+    if containing == 0:
+        return 0.0
+    return tf * math.log(len(corpus) / containing)
