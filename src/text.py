@@ -50,3 +50,12 @@ def tfidf_manual(corpus, doc_index, term):
     if containing == 0:
         return 0.0
     return tf * math.log(len(corpus) / containing)
+
+def split_tickets(path="data/raw/tickets.csv"):
+    """80/20 split of the tickets, stratified on category (random_state=42)"""
+    from sklearn.model_selection import train_test_split
+    from src.data import read_tickets
+    tk = read_tickets(path)
+    return train_test_split(tk["ticket_text"], tk["category"], test_size=0.2, random_state=42, stratify=tk["category"])
+
+

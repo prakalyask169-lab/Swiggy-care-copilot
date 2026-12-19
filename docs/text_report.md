@@ -107,3 +107,39 @@ Note: the TF-IDF matrix has the same zero cells as the Bag of Words matrix, beca
 
 
 
+
+
+#### Task 4: Classifier 1, TF-IDF with logistic regression
+
+
+
+Split: 720 training and 180 test tickets (80/20, random\_state=42, stratified on category). The TF-IDF vectoriser is fitted on the training tickets only.
+
+|category|precision|recall|F1|support|
+|-|-|-|-|-|
+|app\_or\_account|0.9032|0.9333|0.918|30|
+|food\_quality|1.0|0.9333|0.9655|30|
+|late\_delivery|0.9355|0.9667|0.9508|30|
+|payment\_failure|0.9375|1.0|0.9677|30|
+|refund\_status|1.0|0.9|0.9474|30|
+|wrong\_or\_missing\_item|0.9355|0.9667|0.9508|30|
+
+Macro-F1: 0.95
+
+Confusion matrix (rows = true category, columns = predicted):
+
+|true vs predicted|app\_or\_account|food\_quality|late\_delivery|payment\_failure|refund\_status|wrong\_or\_missing\_item|
+|-|-|-|-|-|-|-|
+|app\_or\_account|28|0|1|1|0|0|
+|food\_quality|1|28|0|0|0|1|
+|late\_delivery|1|0|29|0|0|0|
+|payment\_failure|0|0|0|30|0|0|
+|refund\_status|1|0|0|1|27|1|
+|wrong\_or\_missing\_item|0|0|1|0|0|29|
+
+Row sums: 30, 30, 30, 30, 30, 30
+
+
+
+
+
