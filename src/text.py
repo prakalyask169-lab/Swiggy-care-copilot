@@ -91,4 +91,28 @@ class TicketMLP(nn.Module):
     def forward(self, x):
         return self.net(x)
 
-   
+LABELS = ["app_or_account", "food_quality", "late_delivery",
+          "payment_failure", "refund_status", "wrong_or_missing_item"]
+ROUTING_MODEL = "mlp"   # change to "tfidf" if the comparison says TF-IDF is better
+_clf = {}
+
+
+def classify_ticket(text):
+    """Return (category, confidence) for one ticket using the chosen classifier"""
+    if ROUTING_MODEL == "tfidf":
+        if "tfidf" not in _clf:
+            import joblib
+            _clf["tfidf"] = joblib.load("models/ticket_tfidf_v1.pkl")
+        proba = _clf["tfidf"].predict_proba([text])[0]
+        k = int(proba.argmax())
+        return list(clf["tfidf"].classes)[k], float(proba[k])
+    if "mlp" not in _clf:
+        net = TicketMLP(n_classes=len(LABELS))
+        net.load_state_dict(torch.load("models/ticket_mlp_v1.pt"))
+        net.eval()
+        _clf["mlp"] = net
+    emb = torch.tensor(embed_texts([light_clean(text)]), dtype=torch.float32)
+    with torch.no_grad():
+        proba = torch.softmax(_clf["mlp"](emb), dim=1)[0]
+    k = int(proba.argmax())
+    return LABELS[k], float(proba[k]) 
