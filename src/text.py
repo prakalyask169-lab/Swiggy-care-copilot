@@ -1,7 +1,9 @@
+import torch 
 import math
 import re
 from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+from torch import nn
 
 URL = re.compile(r"https?://\S+|www\.\S+")
 MENTION = re.compile(r"@\w+")
@@ -58,4 +60,35 @@ def split_tickets(path="data/raw/tickets.csv"):
     tk = read_tickets(path)
     return train_test_split(tk["ticket_text"], tk["category"], test_size=0.2, random_state=42, stratify=tk["category"])
 
+_embedder = {}
 
+def get_embedder():
+    """Load the sentence-embedding model once and reuse it"""
+    if "model" not in _embedder:
+        from sentence_transformers import SentenceTransformer
+        _embedder["model"] = SentenceTransformer("all-MiniLM-L6-v2")
+    return _embedder["model"]
+
+def light_clean(s):
+    """Lightly cleaned text for embeddings: cleaned but not stemmed"""
+    return " ".join(clean_text(s))
+
+def embed_texts(texts):
+    """Embed a list of strings. Returns an array with 384 columns"""
+    emb = get_embedder().encode(list(texts), show_progress_bar=False)
+    assert emb.shape[1] == 384
+    return emb
+
+class TicketMLP(nn.Module):
+    """Two Linear layers with a ReLU between them, and dropout for regularisation"""
+
+    def __init__(self, n_in=384, n_hidden=64, n_classes=6, p=0.3):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(n_in, n_hidden), nn.ReLU(), nn.Dropout(p),
+            nn.Linear(n_hidden, n_classes))
+
+    def forward(self, x):
+        return self.net(x)
+
+   

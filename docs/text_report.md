@@ -143,3 +143,53 @@ Row sums: 30, 30, 30, 30, 30, 30
 
 
 
+
+Task 5: Classifier 2, sentence embeddings with a PyTorch network
+
+Embeddings: (720, 384) train, (180, 384) test (384 columns, asserted in code).
+Optimiser: Adam, learning rate 0.01, 200 epochs, full batch. Regularisation: dropout 0.3 plus weight decay 1e-4.
+
+| epoch | training loss |
+| --- | --- |
+| 10 | 0.8019 |
+| 20 | 0.2115 |
+| 30 | 0.1027 |
+| 40 | 0.0452 |
+| 50 | 0.0394 |
+| 60 | 0.0311 |
+| 70 | 0.0244 |
+| 80 | 0.0205 |
+| 90 | 0.0197 |
+| 100 | 0.0177 |
+| 110 | 0.0169 |
+| 120 | 0.0175 |
+| 130 | 0.0153 |
+| 140 | 0.0183 |
+| 150 | 0.0162 |
+| 160 | 0.0135 |
+| 170 | 0.0119 |
+| 180 | 0.0167 |
+| 190 | 0.0128 |
+| 200 | 0.0127 |
+
+| category | precision | recall | F1 | support |
+| --- | --- | --- | --- | --- |
+| app_or_account | 0.9355 | 0.9667 | 0.9508 | 30 |
+| food_quality | 1.0 | 0.9667 | 0.9831 | 30 |
+| late_delivery | 1.0 | 0.9667 | 0.9831 | 30 |
+| payment_failure | 0.9677 | 1.0 | 0.9836 | 30 |
+| refund_status | 0.9667 | 0.9667 | 0.9667 | 30 |
+| wrong_or_missing_item | 1.0 | 1.0 | 1.0 | 30 |
+
+Macro-F1: 0.9779
+Train accuracy (eval mode): 1.0
+Test accuracy (eval mode): 0.9778
+
+| true vs predicted | app_or_account | food_quality | late_delivery | payment_failure | refund_status | wrong_or_missing_item |
+| --- | --- | --- | --- | --- | --- | --- |
+| app_or_account | 29 | 0 | 0 | 1 | 0 | 0 |
+| food_quality | 0 | 29 | 0 | 0 | 1 | 0 |
+| late_delivery | 1 | 0 | 29 | 0 | 0 | 0 |
+| payment_failure | 0 | 0 | 0 | 30 | 0 | 0 |
+| refund_status | 1 | 0 | 0 | 0 | 29 | 0 |
+| wrong_or_missing_item | 0 | 0 | 0 | 0 | 0 | 30 |
