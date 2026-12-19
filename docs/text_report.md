@@ -145,7 +145,9 @@ Row sums: 30, 30, 30, 30, 30, 30
 
 
 
-Task 5: Classifier 2, sentence embeddings with a PyTorch network
+#### Task 5: Classifier 2, sentence embeddings with a PyTorch network
+
+
 
 Embeddings: (720, 384) train, (180, 384) test (384 columns, asserted in code).
 Optimiser: Adam, learning rate 0.01, 200 epochs, full batch. Regularisation: dropout 0.3 plus weight decay 1e-4.
@@ -196,6 +198,8 @@ Test accuracy (eval mode): 0.9778
 |wrong\_or\_missing\_item|0|0|0|0|0|30|
 
 
+
+Why dropout and weight decay: with only 720 training tickets the network can memorise individual tickets. Dropout (p = 0.3) switches off 30% of the hidden units at random in every training step, so no single unit can be relied on, and weight decay (1e-4) keeps the weights small. Both reduce overfitting.
 
 
 
@@ -270,6 +274,8 @@ Likely cause of each wrong ticket (numbers refer to the table above). All ten co
 
 
 Routing choice for Parts E and F: the embeddings + MLP classifier, because it has the higher macro-F1 (0.9779 against 0.95), fewer errors, and it keeps the meaning of the main complaint better when a ticket has a second complaint. Limitation: this choice was made on the test set, which is one of the two exceptions the brief allows, so the scores are slightly optimistic.
+
+
 
 
 

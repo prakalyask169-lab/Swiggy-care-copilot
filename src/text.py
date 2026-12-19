@@ -39,19 +39,24 @@ def preprocess_text(s):
     return " ".join(preprocess(s))
 
 
+def _tokens(d):
+    return d.split() if isinstance(d, str) else d
+
+
 def tfidf_manual(corpus, doc_index, term):
-    """TF-IDF of one term in one document.
-    corpus is a list of token lists. tf = count of the term in the document
-    divided by the number of terms in the document. idf = ln(total documents
-    divided by documents containing the term)"""
-    doc = corpus[doc_index]
+    """TF-IDF of one term in one document (corpus: token lists or strings).
+    tf = count of the term / number of terms in the document.
+    idf = ln(total documents / documents containing the term)."""
+    docs = [_tokens(d) for d in corpus]
+    doc = docs[doc_index]
     if not doc:
         return 0.0
     tf = doc.count(term) / len(doc)
-    containing = sum(1 for d in corpus if term in d)
+    containing = sum(1 for d in docs if term in d)
     if containing == 0:
         return 0.0
-    return tf * math.log(len(corpus) / containing)
+    return tf * math.log(len(docs) / containing)
+
 
 def split_tickets(path="data/raw/tickets.csv"):
     """80/20 split of the tickets, stratified on category (random_state=42)"""
