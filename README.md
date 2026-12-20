@@ -50,15 +50,23 @@ Notes:
 
 
 
+
+
 \## How to reproduce
 
 
 
-Run these from the repository root, in this order:
+Run from the repository root, in this order:
 
 
 
 &#x20;       python src\\generate\_data.py
+
+
+
+Part A (data audit, cleaning, features):
+
+
 
 &#x20;       python make\_audit.py
 
@@ -67,6 +75,12 @@ Run these from the repository root, in this order:
 &#x20;       python make\_clean.py
 
 &#x20;       python make\_features.py
+
+
+
+Part B (segments and refund-risk model):
+
+
 
 &#x20;       python explore\_k.py
 
@@ -88,23 +102,45 @@ Run these from the repository root, in this order:
 
 &#x20;       python check\_predict.py
 
-&#x09;python make\_text\_report.py
 
-&#x09;python make\_tfidf\_report.py
 
-&#x09;python train\_tickets.py
-
-&#x09;python train\_mlp.py
-
-&#x09;python compare\_tickets.py
+Part C (ticket classification):
 
 
 
-Outputs: data/raw/ holds the generated files (never edited), data/processed/ holds orders\_clean.csv and orders\_features.csv, and docs/ holds the reports.
+&#x20;       python make\_text\_report.py
+
+&#x20;       python make\_tfidf\_report.py
+
+&#x20;       python train\_tickets.py
+
+&#x20;       python train\_mlp.py
+
+&#x20;       python compare\_tickets.py
 
 
 
-The scripts print their tables and save drafts to docs/\_\*\_draft.md; the final reports in docs/ hold these tables plus the written analysis.
+Part D (policy retrieval and RAG):
+
+
+
+&#x20;       python make\_rag\_chunks.py
+
+&#x20;       python make\_rag\_embed.py
+
+&#x20;       python make\_rag\_store.py
+
+&#x20;       python evaluate\_retrieval.py
+
+&#x20;       python make\_llm\_demo.py
+
+&#x20;       python check\_hallucination.py
+
+
+
+Each script prints its tables. The reports in docs/ contain those tables plus written explanations that were added by hand, so do not re-run a script over a committed report if you want to keep the written parts.
+
+
 
 
 
@@ -114,43 +150,21 @@ The scripts print their tables and save drafts to docs/\_\*\_draft.md; the final
 
 &#x20;README.md, requirements.txt, .gitignore
 
-&#x20;       data/
+&#x20;       data/raw/        generated files (never edited)
 
-&#x20;           raw/            orders.csv, tickets.csv, policies.md (generator output, never edited)
+&#x20;       data/processed/  cleaned data, features, segments, policy\_chunks.json
 
-&#x20;           processed/      orders\_clean.csv, orders\_features.csv, orders\_model.csv,
+&#x20;       src/             reusable code (data, features, segments, train,
 
-&#x20;                           customer\_segments.csv, risk\_scores.csv
+&#x20;                        predict, text, rag, llm)
 
-&#x20;       src/                reusable code
+&#x20;       models/          saved models and model\_registry.md
 
-&#x20;           generate\_data.py   synthetic data generator (unchanged from the brief)
+&#x20;       prompts/         system\_prompt.md (static part of the RAG prompt)
 
-&#x20;           data.py            read\_orders, read\_tickets, audit\_orders, clean\_orders
+&#x20;       docs/            written reports
 
-&#x20;           features.py        build\_features
-
-&#x20;           segments.py        customer table, K search, fit\_segments, segment\_profile
-
-&#x20;           train.py           load\_model\_data, split\_data, evaluate
-
-&#x20;           predict.py         RISK\_THRESHOLD, load\_model, predict\_one, predict\_batch
-
-&#x20;           text.py            clean\_text, preprocess, tfidf\_manual, embeddings,
-
-&#x20;                              TicketMLP, classify\_ticket
-
-&#x20;           rag.py             policy chunkers (Part D, in progress)
-
-&#x20;       models/             model\_v1.pkl, model\_v2.pkl, segmenter.pkl, model\_registry.md,
-
-&#x20;                           ticket\_tfidf\_v1.pkl, ticket\_mlp\_v1.pt
-
-&#x20;       docs/               data\_audit.md, eda\_findings.md, modelling\_report.md,
-
-&#x20;                           text\_report.md, rag\_report.md
-
-&#x20;       notebooks/          optional exploration (not graded)
+&#x20;       notebooks/       optional exploration
 
 
 
@@ -160,15 +174,11 @@ Scripts in the repository root (each prints its tables):
 
 \- Part B: explore\_k.py, make\_segments.py, run\_baseline.py, run\_ensembles.py,
 
-&#x20; run\_confusions.py, run\_tuning.py, run\_threshold.py, run\_interpret.py,
+&#x20; run\_confusions.py, run\_tuning.py, run\_threshold.py, run\_interpret.py, run\_fairness.py, check\_predict.py
 
-&#x20; run\_fairness.py, check\_predict.py
+\- Part C: make\_text\_report.py, make\_tfidf\_report.py, train\_tickets.py, train\_mlp.py, compare\_tickets.py
 
-\- Part C: make\_text\_report.py, make\_tfidf\_report.py, train\_tickets.py,
-
-&#x20; train\_mlp.py, compare\_tickets.py
-
-\- Part D: make\_rag\_chunks.py
+\- Part D: make\_rag\_chunks.py, make\_rag\_embed.py, make\_rag\_store.py, evaluate\_retrieval.py, make\_llm\_demo.py, check\_hallucination.py
 
 
 
@@ -195,4 +205,8 @@ Scripts in the repository root (each prints its tables):
 \- sentence-transformers==6.3.0
 
 \- Raw orders: 4080 rows, 21 columns, 80 duplicates
+
+
+
+
 
