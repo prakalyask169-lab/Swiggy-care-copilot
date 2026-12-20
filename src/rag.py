@@ -1,6 +1,7 @@
 import json
 import numpy as np
 import re
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 SECTION = re.compile(r"^## (P\d{2}) - (.+)$", re.MULTILINE)
 
@@ -86,4 +87,29 @@ def retrieve(query, k=3, store=None):
     return [{"chunk_id": e["chunk_id"], "policy_id": e["policy_id"],
              "text": e["text"], "start": e["start"], "end": e["end"],
              "score": float(s)} for s, e in scored[:k]]
+
+
+WORD = re.compile(r"[a-z]+")
+
+def query_words(text):
+    """Lowercase words of a text, with stop words removed"""
+    return [w for w in WORD.findall(text.lower())
+            if w not in ENGLISH_STOP_WORDS]
+
+def keyword_retrieve(query, chunks, k=3):
+    """Keyword baseline: a chunk's score is the number of distinct query words
+    it contains. Chunks sharing no word with the query are not returned."""
+    q = set(query_words(query))
+    scored = [(len(q & set(WORD.findall(c["text"].lower()))), c)
+              for c in chunks]
+    scored.sort(key=lambda p: p[0], reverse=True)
+    return [{"chunk_id": c["chunk_id"], "score": s}
+            for s, c in scored[:k] if s > 0]
+
+
+def overlapping_policies(chunk, sections):
+    """Policy IDs whose section text overlaps this chunk's text"""
+    return [s["policy_id"] for s in sections
+            if chunk["start"] < s["end"] and chunk["end"] > s["start"]]
+
 

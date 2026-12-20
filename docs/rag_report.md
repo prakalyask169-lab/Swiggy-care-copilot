@@ -67,3 +67,85 @@ Store format: the section-chunk store is saved as the plain JSON text file data/
 retrieve(query, k=3, store=...) embeds the query with the same all-MiniLM-L6-v2 model, scores every chunk with the hand-written cosine_sim, sorts the scores from highest to lowest and returns the top k chunk IDs, texts and scores. With 12 chunks, scoring all of them directly is fast, so no vector database is needed.
 
 
+
+
+###Task 4: Retrieval evaluation 
+
+Fixed-size chunks: 15. Keyword baseline runs on the section chunks.
+
+| method | hit@1 | hit@3 |
+| --- | --- | --- |
+| semantic, section chunks | 10/12 (83.3%) | 11/12 (91.7%) |
+| semantic, fixed-size chunks | 10/12 (83.3%) | 11/12 (91.7%) |
+| keyword baseline | 5/12 (41.7%) | 6/12 (50.0%) |
+
+| # | question | correct | semantic section top-1 | semantic fixed top-1 | keyword top-1 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | My food reached after an hour, do I get anything for the wait? | P01 | P04 (0.446) MISS | F005 overlaps P03/P04 MISS | P04 (2 words) MISS |
+| 2 | How long until the money is back in my bank account after cancelling? | P02 | P02 (0.534) | F003 overlaps P02 | P05 (1 words) MISS |
+| 3 | They forgot to include my raita | P03 | P03 (0.308) | F004 overlaps P02/P03 | no match MISS |
+| 4 | The biryani was stone cold and soggy when it arrived | P04 | P04 (0.276) | F005 overlaps P03/P04 | P04 (1 words) |
+| 5 | Amount debited from my UPI but the order did not go through | P05 | P05 (0.519) | F006 overlaps P04/P05 | P02 (2 words) MISS |
+| 6 | Can I pay by cash for a 3000 rupee order? | P06 | P06 (0.551) | F008 overlaps P06/P07 | P01 (1 words) MISS |
+| 7 | I changed my mind right after placing the order, any charge? | P07 | P07 (0.409) | F009 overlaps P07 | P07 (3 words) |
+| 8 | Can I use two coupons together? | P08 | P08 (0.425) | F010 overlaps P07/P08 | no match MISS |
+| 9 | I got a new SIM and need to update my registered number | P09 | P09 (0.491) | F011 overlaps P08/P09 | P09 (2 words) |
+| 10 | The app freezes whenever I open the cart | P10 | P10 (0.531) | F013 overlaps P10/P11 | P10 (1 words) |
+| 11 | Do Gold members pay delivery fee on small orders? | P11 | P11 (0.662) | F008 overlaps P06/P07 MISS | P11 (4 words) |
+| 12 | Nobody solved my issue for three days, who do I talk to? | P12 | P03 (0.332) MISS | F015 overlaps P12 | P02 (1 words) MISS |
+
+Keyword baseline wrong at top-1 but semantic (section) right:
+    Q2: How long until the money is back in my bank account after cancelling?
+        correct policy: ## P02 - Refund Timelines
+        query words after stop-word removal: long, money, bank, account, cancelling
+    Q3: They forgot to include my raita
+        correct policy: ## P03 - Missing or Wrong Items
+        query words after stop-word removal: forgot, include, raita
+    Q5: Amount debited from my UPI but the order did not go through
+        correct policy: ## P05 - Failed Payments with Amount Deducted
+        query words after stop-word removal: debited, upi, order, did
+    Q6: Can I pay by cash for a 3000 rupee order?
+        correct policy: ## P06 - Cash on Delivery Rules
+        query words after stop-word removal: pay, cash, rupee, order
+    Q8: Can I use two coupons together?
+        correct policy: ## P08 - Promo Codes and Discounts
+        query words after stop-word removal: use, coupons
+
+Semantic retrieval wrong at top-1 (section chunks):
+    Q1: My food reached after an hour, do I get anything for the wait?
+        correct policy: ## P01 - Late Delivery Compensation
+        query words after stop-word removal: food, reached, hour, wait
+    Q12: Nobody solved my issue for three days, who do I talk to?
+        correct policy: ## P12 - Escalation
+        query words after stop-word removal: solved, issue, days, talk
+
+Semantic retrieval wrong at top-1 (fixed-size chunks):
+    Q1: My food reached after an hour, do I get anything for the wait?
+        correct policy: ## P01 - Late Delivery Compensation
+        query words after stop-word removal: food, reached, hour, wait
+    Q11: Do Gold members pay delivery fee on small orders?
+        correct policy: ## P11 - Gold Membership Benefits
+        query words after stop-word removal: gold, members, pay, delivery, fee, small, orders
+
+
+Vocabulary gaps (keyword baseline fails, semantic retrieval succeeds):
+- Q2: the question says "money back" and "bank account", but the policy says "refund" and "original payment method".
+- Q3: the question says "forgot to include", but the policy says "missing or incorrect item"; no query word appears in any policy.
+- Q5: the question says "debited" and "did not go through", but the policy says "deducted" and "failed payment".
+- Q6: the question says "rupee" and "pay by cash", but the policy says "INR" and "Cash on Delivery"; "order" does not match "orders" because the baseline does not stem, and P01 and P06 likely tied on one word, so the earlier chunk won.
+- Q8: the question says "coupons", but the policy says "promo codes"; no query word appears in any policy.
+
+Why semantic retrieval fails:
+- Q1 (both chunkers): P01 describes delays of 30 and 60 minutes after the promised ETA and never talks about waiting or "an hour", while the question contains "food", which pulls it towards P04 (Food Quality Complaints). The idea of lateness is only implied.
+- Q12 (section chunks): the question is generic and has no topic words, and P12 describes a ticket unresolved for 48 hours that goes to a senior care executive, so "three days" and "who do I talk to" share little wording with it. The best score was only 0.332 (P03).
+- Q11 (fixed-size chunks): the Gold rule in P11 is cut across chunk boundaries and mixed with neighbouring policies, so no single chunk holds the whole statement, and the top chunk (P06/P07) matched on order-size wording such as "orders up to 2000 INR".
+
+Note: A fixed-size chunk counts as a hit if it overlaps the correct policy text. This is lenient, because a chunk can be half another policy (for example Q3, where F004 overlaps P02 and P03).
+
+
+
+
+
+
+
+
