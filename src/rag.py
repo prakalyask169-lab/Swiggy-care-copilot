@@ -1,3 +1,4 @@
+import numpy as np
 import re
 
 SECTION = re.compile(r"^## (P\d{2}) - (.+)$", re.MULTILINE)
@@ -30,3 +31,23 @@ def fixed_chunks(text, size=200):
                        "text": piece, "start": start,
                        "end": start + len(piece)})
     return chunks
+
+def embed_chunks(chunks):
+    """Embed every chunk with all-MiniLM-L6-v2. Returns an array with 384 columns"""
+    from src.text import embed_texts
+    emb = embed_texts([c["text"] for c in chunks]).astype(np.float64)
+    assert emb.shape == (len(chunks), 384)
+    return emb
+
+
+def cosine_sim(a, b):
+    """Cosine similarity of two vectors: dot product divided by the product of the two vector magnitudes"""
+    a = np.asarray(a, dtype=np.float64)
+    b = np.asarray(b, dtype=np.float64)
+    dot = np.dot(a, b)
+    mag_a = np.sqrt(np.dot(a, a))
+    mag_b = np.sqrt(np.dot(b, b))
+    if mag_a == 0 or mag_b == 0:
+        return 0.0
+    return float(dot / (mag_a * mag_b))
+

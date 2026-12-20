@@ -29,5 +29,17 @@ A fixed-size chunk ignores the structure of the handbook. A cut in the middle of
 
 
 
+###Task 2: Embeddings and similarity
+
+Embedding model: all-MiniLM-L6-v2
+Section chunk matrix: (12, 384) (384 columns asserted)
+Fixed-size chunk matrix: (15, 384) (384 columns asserted)
+Vector pairs compared with sklearn cosine_similarity: 30
+Largest absolute difference: 5.551e-16
+Within 1e-6: True
+Sanity check, similarity of a vector with itself: 1.0
+
+cosine_sim(a, b) is written from scratch as the dot product of the two vectors divided by the product of their magnitudes (square roots of each vector's dot product with itself). It measures the angle between two embeddings: 1 means the same direction (the same meaning) and values near 0 mean unrelated text. It matches scikit-learn's cosine_similarity on all 30 tested pairs, with the largest absolute difference shown above.
+
 
 
