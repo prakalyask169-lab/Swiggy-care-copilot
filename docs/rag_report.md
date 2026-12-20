@@ -1,4 +1,4 @@
-## Part D
+Part D
 
 RAG Report
 
@@ -145,6 +145,58 @@ Note: A fixed-size chunk counts as a hit if it overlaps the correct policy text.
 
 
 
+
+
+
+###Task 5: Prompt and mock LLM
+
+Static part saved to prompts/system_prompt.md.
+Prompt built for the question: Can I use two coupons together?
+
+    Goal:
+    You are a food-delivery care assistant. Answer the customer's question using the care policy handbook only.
+    
+    Context status: SUFFICIENT
+    
+    Context:
+    [P08] Promo Codes and Discounts: Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.
+    [P06] Cash on Delivery Rules: Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.
+    [P07] Order Cancellation: An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled.
+    
+    Constraint:
+    Answer only from the Context. Cite the source tag of the policy you used in square brackets at the end of the answer, for example [P05]. If the Context does not contain the answer, say so plainly with the exact sentence: No policy found for this question. Keep the answer under 80 words.
+    
+    Format:
+    Write the answer as plain text in one short paragraph and end it with the source tag in square brackets: <answer text> [P05]. If there is no answer, write exactly: No policy found for this question.
+    
+    Example:
+    Example 1 (answers with a citation)
+    Question: Can I use two coupons together?
+    Retrieved chunk: [P08] Promo Codes and Discounts: Only one promo code can be applied to an order.
+    Answer: Only one promo code can be applied to an order. [P08]
+    
+    Example 2 (refuses because no policy applies)
+    Question: What is the capital of Australia?
+    Retrieved chunk: none that answers the question.
+    Answer: No policy found for this question.
+    
+    History:
+    (none)
+    
+    Question:
+    Can I use two coupons together?
+
+mock_llm output: Promo Codes and Discounts: Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]
+Second call on the same prompt gives the same text: True
+Insufficient context gives exactly: No policy found for this question.
+A [MEMORY] chunk placed first gives an answer ending in [MEMORY].
+
+Sample answers (MIN_SCORE is provisional until task 6):
+- Do Gold members pay delivery fee on small orders? -> Gold Membership Benefits: Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11] (top score 0.662)
+- The app freezes whenever I open the cart -> App Problems: For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10] (top score 0.531)
+
+
+Build_prompt(query, chunks, history) returns one string with the labelled sections Goal, Context (every chunk prefixed with its source tag, a policy ID such as [P05] or [MEMORY]), Constraint (answer only from the context, cite the policy ID, refuse plainly, under 80 words), Format and Example (one answer with a citation, one refusal). The static part is saved in prompts/system_prompt.md and is written from the same constants, so the file and the code cannot drift apart. mock_llm is plain Python with no network call: it reads the Context status line, answers only from the first context chunk and ends with that chunk's tag, or returns exactly "No policy found for this question." when the context is marked insufficient. answer(query) retrieves the top chunks, compares the best cosine score with MIN_SCORE and then builds the prompt and calls mock_llm.
 
 
 
