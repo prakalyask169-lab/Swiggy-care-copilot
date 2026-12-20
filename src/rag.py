@@ -1,3 +1,4 @@
+import json
 import numpy as np
 import re
 
@@ -50,4 +51,39 @@ def cosine_sim(a, b):
     if mag_a == 0 or mag_b == 0:
         return 0.0
     return float(dot / (mag_a * mag_b))
+
+STORE_PATH = "data/processed/policy_chunks.json"
+
+def build_store(chunks):
+    """Embed the chunks and return a store: a list of entries, each holding the chunk ID, the original text and its vector"""
+    vectors = embed_chunks(chunks)
+    return [{"chunk_id": c["chunk_id"], "policy_id": c["policy_id"],
+             "text": c["text"], "start": c["start"], "end": c["end"],
+             "vector": v.tolist()} for c, v in zip(chunks, vectors)]
+
+
+def save_store(store, path=STORE_PATH):
+    """Write the store to a plain JSON text file"""
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(store, f, indent=1)
+
+
+def load_store(path=STORE_PATH):
+    """Read a store back from its JSON file"""
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def retrieve(query, k=3, store=None):
+    """Embed the query with the same model, score every chunk by cosine
+    similarity, and return the top k (chunk ID, text, score), best first"""
+    from src.text import embed_texts
+    if store is None:
+        store = load_store()
+    q = embed_texts([query])[0].astype(np.float64)
+    scored = [(cosine_sim(q, e["vector"]), e) for e in store]
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [{"chunk_id": e["chunk_id"], "policy_id": e["policy_id"],
+             "text": e["text"], "start": e["start"], "end": e["end"],
+             "score": float(s)} for s, e in scored[:k]]
 
