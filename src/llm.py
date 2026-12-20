@@ -2,7 +2,7 @@ import os
 import re
 from src.rag import load_store, retrieve
 
-MIN_SCORE = 0.25  # provisional; the final value is chosen from evidence in task 6
+MIN_SCORE = 0.2  # chosen from the score ranges in docs/rag_report.md
 NO_POLICY = "No policy found for this question."
 
 GOAL = ("You are a food-delivery care assistant. Answer the customer's "
