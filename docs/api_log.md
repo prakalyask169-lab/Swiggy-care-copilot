@@ -1,6 +1,6 @@
-# API log
+API log
 
-## Part F, task 2: Request log
+###Task 2: Request log
 
 Server start command (run from the repository root with the virtual environment active):
 
@@ -667,3 +667,32 @@ Response (HTTP 422):
 ```
 
 Response time: 1.6 ms
+
+
+
+
+###Task 3: Batch versus real-time prediction
+
+average time of 100 predict_one calls: 10.92 ms
+total time of one predict_batch call over 4000 orders (includes reading and writing the CSV): 0.047 s
+
+| mode | orders scored | total time | per-order time |
+| --- | --- | --- | --- |
+| predict_one (real time) | 100 | 1.092 s | 10.916 ms |
+| predict_batch (whole file) | 4000 | 0.047 s | 0.0117 ms |
+
+predict_batch is about 930 times cheaper per order than predict_one.
+
+
+Why the gap is so large: predict_batch reads the file once and scores all 4000 orders in one pass, while every predict_one call builds the features and runs the model for a single order. The batch time includes reading and writing the CSV.
+
+Which mode for which use case:
+- Batch: the nightly list of orders to check proactively. All 4000 orders are scored in 0.047 s in one file-in, file-out run, and nobody is waiting for a single answer.
+- Batch: the weekly review of how many orders the model flags and the monitoring checks for retraining, because the whole file is scored at 0.0117 ms per order.
+- Real time: a care manager opening one order during a live chat. One prediction takes about 10.9 ms, far below what a person notices, and no file has to be prepared.
+- Real time: the /predict-risk endpoint and the agent's predict_refund_risk tool, because each request needs an immediate answer for one order.
+- Both modes return the same probabilities (largest difference 0.0 over 20 orders), so the choice depends only on latency and volume.
+
+
+
+
