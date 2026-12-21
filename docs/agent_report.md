@@ -112,5 +112,123 @@ Note on the trace: in scenario 1 the ticket classifier labelled the message "wro
 
 
 
+###Task 5: Scripted 12-turn session
+
+    Scripted session: 12 turns in one session (MAX_CONTEXT_TOKENS = 150, tokens approximated as words)
+    
+    Turn 1
+      User: Hi, I am Aarav from Pune.
+      Answer: Hello Aarav! Thanks for getting in touch from Pune. How can I help you today? [MEMORY]
+      Tools called: none
+      Buffer view size: 0 approximated tokens
+      Older turns dropped from the buffer view: no
+      Recalled turns: none
+    
+    Turn 2
+      User: My order ORD000266 was very late.
+      Answer: Order ORD000266 was delayed by 104 minutes (promised 30, actual 134 minutes). Under policy P01 the compensation is INR 100. [P01]
+      Tools called: get_order_details, check_delay_compensation
+      Buffer view size: 22 approximated tokens
+      Older turns dropped from the buffer view: no
+      Recalled turns: turn 1 (similarity 0.152)
+    
+    Turn 3
+      User: Will I get any compensation for it?
+      Answer: Order ORD000266 was delayed by 104 minutes (promised 30, actual 134 minutes). Under policy P01 the compensation is INR 100. [P01]
+      Tools called: get_order_details, check_delay_compensation
+      Buffer view size: 49 approximated tokens
+      Older turns dropped from the buffer view: no
+      Recalled turns: turn 2 (similarity 0.113), turn 1 (similarity 0.045)
+    
+    Turn 4
+      User: Also what is the refund timeline for UPI?
+      Answer: Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]
+      Tools called: search_policy
+      Buffer view size: 77 approximated tokens
+      Older turns dropped from the buffer view: no
+      Recalled turns: turn 2 (similarity 0.271), turn 3 (similarity 0.218)
+    
+    Turn 5
+      User: Can I use two promo codes next time?
+      Answer: Promo Codes and Discounts: Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]
+      Tools called: search_policy
+      Buffer view size: 132 approximated tokens
+      Older turns dropped from the buffer view: no
+      Recalled turns: turn 2 (similarity 0.24), turn 3 (similarity 0.153)
+    
+    Turn 6
+      User: How do I change my registered mobile number?
+      Answer: Account and Mobile Number Changes: The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]
+      Tools called: search_policy
+      Buffer view size: 149 approximated tokens
+      Older turns dropped from the buffer view: yes, 2 older entries left out of the view
+      Recalled turns: turn 5 (similarity 0.22), turn 2 (similarity 0.135)
+    
+    Turn 7
+      User: Do Gold members get free delivery?
+      Answer: Gold Membership Benefits: Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]
+      Tools called: search_policy
+      Buffer view size: 141 approximated tokens
+      Older turns dropped from the buffer view: yes, 6 older entries left out of the view
+      Recalled turns: turn 2 (similarity 0.192), turn 3 (similarity 0.188)
+    
+    Turn 8
+      User: The app freezes on the cart page.
+      Answer: App Problems: For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]
+      Tools called: search_policy
+      Buffer view size: 127 approximated tokens
+      Older turns dropped from the buffer view: yes, 8 older entries left out of the view
+      Recalled turns: turn 2 (similarity 0.188), turn 7 (similarity 0.13)
+    
+    Turn 9
+      User: What is the cancellation fee after the restaurant accepts?
+      Answer: Order Cancellation: An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]
+      Tools called: search_policy
+      Buffer view size: 131 approximated tokens
+      Older turns dropped from the buffer view: yes, 10 older entries left out of the view
+      Recalled turns: turn 4 (similarity 0.324), turn 7 (similarity 0.307)
+    
+    Turn 10
+      User: Is Cash on Delivery allowed for a 2500 rupee order?
+      Answer: Cash on Delivery Rules: Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]
+      Tools called: search_policy
+      Buffer view size: 138 approximated tokens
+      Older turns dropped from the buffer view: yes, 12 older entries left out of the view
+      Recalled turns: turn 7 (similarity 0.42), turn 9 (similarity 0.23)
+    
+    Turn 11
+      User: Remind me which order I complained about and what is my name?
+      Answer: Your name is Aarav. You complained about order ORD000266. [MEMORY]
+      Tools called: none
+      Buffer view size: 142 approximated tokens
+      Older turns dropped from the buffer view: yes, 14 older entries left out of the view
+      Recalled turns: turn 2 (similarity 0.492), turn 3 (similarity 0.188)
+    
+    Turn 12
+      User: What did I ask earlier about changing my number?
+      Answer: Earlier, in turn 6, you asked: How do I change my registered mobile number? (similarity 0.555) [MEMORY]
+      Tools called: none
+      Buffer view size: 121 approximated tokens
+      Older turns dropped from the buffer view: yes, 16 older entries left out of the view
+      Recalled turns: turn 6 (similarity 0.555), turn 11 (similarity 0.306)
+    
+    Checks:
+      Turn 3 (no order ID) answers delay 104, INR 100 for ORD000266: True
+      Turn 11 names ORD000266 and Aarav: True
+      Turn 11: older turns were dropped from the buffer view: True
+      Turn 12 recalled turn 6 first: True
+      Turn 12 answer mentions the registered mobile number question: True
+      Buffer view never above 150 tokens: True
+    
+    Memory component that supplied each answer:
+      Turn 3: key facts (the last order ID ORD000266 remembered from turn 2)
+      Turn 11: key facts (name and last order ID), after older turns were dropped from the buffer view
+      Turn 12: vector memory (recall of turn 6)
+
+
+Context-window guard: history_for_prompt() returns the most recent buffer entries that fit within 150 whitespace-separated words, so the buffer view never exceeds 150 approximated tokens. Older entries are only left out of this view: they stay in the full buffer, in the vector memory and in the key facts, which is why turns 11 and 12 can still be answered.
+
+
+
 
 
