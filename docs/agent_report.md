@@ -231,4 +231,17 @@ Context-window guard: history_for_prompt() returns the most recent buffer entrie
 
 
 
+###Task 7: Single agent or several
+
+1. I built a single agent because the job is small: four quick tools, a short rule table that picks them in a fixed order, and one conversation per customer.
+2. One Memory object per session keeps the buffer, the key facts and the vector memory in one place, so every step of every turn sees the same information and nothing has to be copied or summarised between agents.
+3. One perceive, reason, act, observe loop gives one short trace that is easy to read, and the eight scenarios and the 12-turn session test the whole behaviour end to end.
+4. Splitting would add hand-offs, and each hand-off is a place where an order ID or a remembered fact can be lost or misread.
+5. I would split the agent if the tool list grew to dozens with conflicting rules, if some tools needed different permissions (for example an action that moves money and needs human approval), if parts had to run in parallel, or if the prompt grew too long for one context window.
+6. If split, a Router agent would validate the message, run classify_ticket and pick a specialist. It would hand over the message, the ticket category, any order ID and the key facts.
+7. An Order agent would own get_order_details, check_delay_compensation and predict_refund_risk, and hand back the tool results, the compensation amount and the risk flag.
+8. A Policy agent would own search_policy and mock_llm and hand back the answer with its cited policy ID, with a human approving any refund decision before it is sent.
+
+
+
 

@@ -138,6 +138,18 @@ Part D (policy retrieval and RAG):
 
 
 
+Part E (care agent):
+
+
+
+&#x20;       python check\_tools.py
+
+&#x20;       python check\_agent.py
+
+&#x20;       python run\_session.py
+
+
+
 Each script prints its tables. The reports in docs/ contain those tables plus written explanations that were added by hand, so do not re-run a script over a committed report if you want to keep the written parts.
 
 
@@ -156,7 +168,7 @@ Each script prints its tables. The reports in docs/ contain those tables plus wr
 
 &#x20;       src/             reusable code (data, features, segments, train,
 
-&#x20;                        predict, text, rag, llm)
+&#x20;                        predict, text, rag, llm, tools, memory, agent)
 
 &#x20;       models/          saved models and model\_registry.md
 
