@@ -110,6 +110,24 @@ Note on the trace: in scenario 1 the ticket classifier labelled the message "wro
 
 
 
+###Task 4: Memory
+
+    Key facts before any turn: {}; a missing fact read with .get() gives 'unknown' instead of an error
+    Key facts after three user turns: {'name': 'Aarav', 'city': 'Pune', 'last_order_id': 'ORD000266'}
+    Buffer entries: 18
+    Entries in the buffer view: 4 (110 approximated tokens, limit 150)
+    Older entries left out of the view but kept in the buffer: 14
+    Vector memory entries: 9 (one per user turn)
+    Key facts after the older turns left the view: {'name': 'Aarav', 'city': 'Pune', 'last_order_id': 'ORD000266'}
+    
+    recall('What did I ask earlier about changing my number?', k=2):
+        turn 3 (similarity 0.555): How do I change my registered mobile number?
+        turn 7 (similarity 0.272): Filler question number 4 about my delivery
+
+The Memory class (src/memory.py) has three parts. The conversation buffer is a list of dictionaries with the keys role (user or AI) and text that holds every turn. The key facts dictionary is updated each turn with the customer's name (after "I am" or "My name is"), the city (after "from") and the last order ID mentioned, and every read uses .get() with a default, so a missing fact never raises an error. The vector memory embeds each user turn with the same all-MiniLM-L6-v2 model and stores it with its turn number, and recall(query, k=2) returns the k most similar past turns by cosine similarity. The context-window guard sets MAX_CONTEXT_TOKENS = 150, approximating tokens as whitespace-separated words, and history_for_prompt() returns the most recent buffer entries that fit. Older entries are left out of this view but are never deleted from the buffer, the vector memory or the key facts. run_agent puts the key facts, the buffer view and the recalled turns into the prompt.
+
+
+
 
 
 ###Task 5: Scripted 12-turn session
@@ -241,6 +259,7 @@ Context-window guard: history_for_prompt() returns the most recent buffer entrie
 6. If split, a Router agent would validate the message, run classify_ticket and pick a specialist. It would hand over the message, the ticket category, any order ID and the key facts.
 7. An Order agent would own get_order_details, check_delay_compensation and predict_refund_risk, and hand back the tool results, the compensation amount and the risk flag.
 8. A Policy agent would own search_policy and mock_llm and hand back the answer with its cited policy ID, with a human approving any refund decision before it is sent.
+
 
 
 
