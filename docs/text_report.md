@@ -12,7 +12,7 @@
 
 |original ticket|clean\_text|preprocess (stemmed)|
 |-|-|-|
-|incomplete order delivered, the raita is absent https://help.example.com/t/6474|incomplete order delivered the raita is absent|incomplet order deliv raita absent|
+|incomplete order delivered, the raita is absent `https://help.example.com/t/6474`|incomplete order delivered the raita is absent|incomplet order deliv raita absent|
 |kyc verification is stuck and I cannot continue @support #worstservice|kyc verification is stuck and i cannot continue|kyc verif stuck continu|
 |how many more days will the refund take to reflect, also why is my dinner so delayed, please help order #ORD003456|how many more days will the refund take to reflect also why is my dinner so delayed please help order|day refund reflect dinner delay help order|
 |GOT PANEER INSTEAD OF CHICKEN, WRONG ITEM DELIVERED, THIS IS URGENT|got paneer instead of chicken wrong item delivered this is urgent|got paneer instead chicken wrong item deliv urgent|
@@ -224,6 +224,7 @@ Why dropout and weight decay: with only 720 training tickets the network can mem
 Better classifier by macro-F1: MLP
 
 
+
 Wrong test tickets: TF-IDF 9, MLP 4, distinct 10
 
 
@@ -241,7 +242,7 @@ Wrong test tickets: TF-IDF 9, MLP 4, distinct 10
 |9|kyc verification is stuck and I cannot continue, also the delivery partner is taking forever and the tracker is stuck|app\_or\_account|late\_delivery|app\_or\_account|TF-IDF|
 |10|the masala dosa was spilled everywhere and the packing was leaking, also the item I paid for is missing in the delivery order #ORD001101|food\_quality|wrong\_or\_missing\_item|food\_quality|TF-IDF|
 
-&#x20;                                                                                                                        
+&#x20;
 
 
 
@@ -274,12 +275,4 @@ Likely cause of each wrong ticket (numbers refer to the table above). All ten co
 
 
 Routing choice for Parts E and F: the embeddings + MLP classifier, because it has the higher macro-F1 (0.9779 against 0.95), fewer errors, and it keeps the meaning of the main complaint better when a ticket has a second complaint. Limitation: this choice was made on the test set, which is one of the two exceptions the brief allows, so the scores are slightly optimistic.
-
-
-
-
-
-
-
-
 
