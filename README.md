@@ -48,6 +48,8 @@ Notes:
 
 
 
+
+
 #### \## How to reproduce
 
 
@@ -377,8 +379,4 @@ A model trained on one data version cannot be reproduced from code alone because
 7\. Human oversight for high-risk decisions: met. See the human-oversight rule in the Model card. The API returns only a probability and a flag.
 
 8\. Continuous monitoring: not met. The monitoring plan is written above, but nothing is deployed and no monitoring code exists.
-
-
-
-
 
